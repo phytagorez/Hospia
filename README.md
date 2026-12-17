@@ -2,6 +2,12 @@
 
 Hospia adalah aplikasi web untuk reservasi dan administrasi klinik. Pasien dapat mencari jadwal dokter, membuat janji, dan menyimpan tiket antrean. Petugas dapat mengelola jadwal praktik, memproses kunjungan, mencatat pembayaran, serta mengunduh laporan.
 
+## Akses aplikasi
+
+- Repositori: [phytagorez/Hospia](https://github.com/phytagorez/Hospia)
+- Deployment: [https://ryperlab-aio.tailbd646e.ts.net:10000/](https://ryperlab-aio.tailbd646e.ts.net:10000/)
+- Aplikasi lokal: [http://127.0.0.1:8000](http://127.0.0.1:8000) setelah menjalankan `composer dev`
+
 ## Fitur
 
 | Pengguna | Fitur                                                                                                                                                                                                                      |
@@ -78,7 +84,15 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
 
 ## Akun dan data awal
 
-Masuk dengan akun admin yang dibuat oleh `AdminSeeder`, lalu buat poliklinik, dokter, dan jadwal praktik dari panel admin. Seeder membuat akun awal untuk email yang belum terdaftar. Password akun yang sudah ada perlu diubah melalui alur pengelolaan akun.
+Untuk mencoba akun admin pada deployment demo, buka [halaman login deployment](https://ryperlab-aio.tailbd646e.ts.net:10000/login) dengan kredensial berikut:
+
+| Email | Password |
+| --- | --- |
+| `admin@email.com` | `admin23` |
+
+Akun admin awal dibuat oleh `AdminSeeder` dari `CLINIC_ADMIN_EMAIL` dan `CLINIC_ADMIN_PASSWORD` di file `.env` milik instalasi. Kedua nilai harus diisi sebelum menjalankan `php artisan db:seed --class=AdminSeeder`. Setelah seeder selesai, buka `/login` dan masuk menggunakan email serta password tersebut. Tidak ada akun atau password admin bawaan di source code.
+
+Seeder hanya membuat akun jika emailnya belum terdaftar. Menjalankan seeder lagi dengan password baru tidak mengubah password akun yang sudah ada. Setelah masuk, admin dapat membuat poliklinik, dokter, dan jadwal praktik dari panel admin. Untuk instalasi selain demo, gunakan kredensial tersendiri dan simpan secara privat.
 
 Untuk mengirim email pendaftaran dan pemulihan kata sandi, setel SMTP dan alamat pengirim di `.env`. Jika memakai Google, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu daftarkan URI callback dengan path `/auth/google/callback` pada alamat aplikasi yang dipakai.
 
