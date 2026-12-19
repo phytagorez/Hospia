@@ -2,15 +2,10 @@
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Mail\Events\MessageSent;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
-use Inertia\Testing\AssertableInertia as Assert;
 
-test('registration accepts account details before confirmation and leaves patient data for profile', function () {
-    Event::fake([MessageSent::class]);
+test('registration creates a patient immediately and allows password login', function () {
     $email = 'pasien@example.com';
     $credentials = [
         'name' => 'Nama Pasien',
@@ -20,55 +15,41 @@ test('registration accepts account details before confirmation and leaves patien
     ];
 
     $this->post(route('registration.send'), ['email' => $email])->assertSessionHasErrors(['name', 'password']);
-    $this->from(route('registration.create'))->post(route('registration.send'), $credentials)
-        ->assertRedirect(route('registration.create'))
-        ->assertSessionHas('success');
-    $this->assertDatabaseMissing('users', ['email' => $email]);
-
-    $message = Event::dispatched(MessageSent::class)->sole()[0]->message;
-    expect($message->getTo()[0]->getAddress())->toBe($email);
-    expect($message->getTextBody())->not->toContain($credentials['password']);
-    preg_match('~(/daftar/konfirmasi\?\S+)~', $message->getTextBody(), $matches);
-    $link = $matches[1];
-
-    $this->get($link)->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('Auth/AccountAccess')->where('mode', 'confirm')->where('email', $email));
-    $this->post($link, ['name' => 'Nama lain', 'email' => 'lain@example.com', 'role' => 'admin'])
+    $this->post(route('registration.send'), [...$credentials, 'role' => 'admin'])
         ->assertRedirect(route('dashboard'));
 
     $user = User::where('email', $email)->sole();
     expect($user->name)->toBe('Nama Pasien');
     expect($user->role)->toBe('patient');
-    expect($user->email_verified_at)->not->toBeNull();
+    expect($user->email_verified_at)->toBeNull();
     expect(Hash::check($credentials['password'], $user->password))->toBeTrue();
     $this->assertAuthenticatedAs($user);
     $this->assertDatabaseCount('patient_profiles', 0);
     $this->get(route('dashboard'))->assertRedirect(route('patient.profile'));
+    $this->post(route('logout'))->assertRedirect(route('home'));
+    $this->post(route('login.store'), ['email' => $email, 'password' => $credentials['password']])
+        ->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($user);
 });
 
-test('registration confirmation requires the session that submitted the form', function () {
-    $link = URL::temporarySignedRoute('registration.complete', now()->addMinutes(30), ['registration' => 'different-browser'], absolute: false);
+test('registration rejects an email already in use', function () {
+    User::factory()->create(['email' => 'pasien@example.com']);
 
-    $this->get($link)->assertRedirect(route('registration.create'))->assertSessionHas('error');
-    $this->post($link)->assertRedirect(route('registration.create'))->assertSessionHas('error');
-    $this->assertDatabaseCount('users', 0);
+    $this->post(route('registration.send'), [
+        'name' => 'Nama Pasien',
+        'email' => 'pasien@example.com',
+        'password' => 'kata-sandi-baru',
+        'password_confirmation' => 'kata-sandi-baru',
+    ])->assertSessionHasErrors(['email' => 'Email ini sudah terdaftar. Silakan masuk.']);
+
+    $this->assertDatabaseCount('users', 1);
     $this->assertGuest();
 });
 
-test('registration needs a signed email link and creates only a verified patient', function () {
-    $email = 'pasien@example.com';
-    $this->assertDatabaseMissing('users', ['email' => $email]);
-    $this->post(route('registration.store', ['email' => $email]))->assertForbidden();
-
-    $link = URL::temporarySignedRoute('registration.complete', now()->addMinutes(30), ['email' => $email], absolute: false);
-    $this->get($link)->assertOk();
-    $this->post($link, ['name' => 'Nama Pasien', 'role' => 'admin', 'password' => 'kata-sandi-baru', 'password_confirmation' => 'kata-sandi-baru'])
-        ->assertRedirect(route('dashboard'));
-
-    $user = User::where('email', $email)->sole();
-    expect($user->role)->toBe('patient');
-    expect($user->email_verified_at)->not->toBeNull();
-    $this->assertAuthenticatedAs($user);
+test('old confirmation route no longer creates accounts', function () {
+    $this->get('/daftar/konfirmasi')->assertNotFound();
+    $this->post('/daftar/konfirmasi')->assertNotFound();
+    $this->assertDatabaseCount('users', 0);
 });
 
 test('a password reset replaces the password and consumes the reset token', function () {

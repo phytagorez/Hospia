@@ -22,7 +22,7 @@ class MasterDataRequest extends FormRequest
         $model = $this->newRecord($this->route('entity'));
         $id = $this->route('id');
 
-        return $this->record = $id === null ? $model : $model->findOrFail($id);
+        return $this->record = $id === null ? $model : $model->newQuery()->whereKey($id)->firstOrFail();
     }
 
     /** @return array<string, mixed> */

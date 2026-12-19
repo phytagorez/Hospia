@@ -40,11 +40,11 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
 
 2. Jika `.env` belum tersedia, salin `.env.example` sesuai terminal.
 
-    | Terminal | Perintah |
-    | --- | --- |
+    | Terminal   | Perintah                      |
+    | ---------- | ----------------------------- |
     | PowerShell | `Copy-Item .env.example .env` |
-    | CMD | `copy .env.example .env` |
-    | Bash | `cp .env.example .env` |
+    | CMD        | `copy .env.example .env`      |
+    | Bash       | `cp .env.example .env`        |
 
 3. Buat database kosong `hospia` di MySQL, lalu sesuaikan `.env` dengan koneksi lokal. Ganti nilai dalam tanda `< >` dengan data instalasimu.
 
@@ -84,17 +84,20 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
 
 ## Akun dan data awal
 
-Untuk mencoba akun admin pada deployment demo, buka [halaman login deployment](https://ryperlab-aio.tailbd646e.ts.net:10000/login) dengan kredensial berikut:
+Untuk mencoba aplikasi pada deployment demo, buka [halaman login deployment](https://ryperlab-aio.tailbd646e.ts.net:10000/login) dengan kredensial berikut:
 
-| Email | Password |
-| --- | --- |
-| `admin@email.com` | `admin23` |
+| Peran       | Email              | Password   |
+| ----------- | ------------------ | ---------- |
+| Admin       | `admin@email.com`  | `admin23`  |
+| Pasien demo | `pasien@email.com` | `pasien23` |
 
 Akun admin awal dibuat oleh `AdminSeeder` dari `CLINIC_ADMIN_EMAIL` dan `CLINIC_ADMIN_PASSWORD` di file `.env` milik instalasi. Kedua nilai harus diisi sebelum menjalankan `php artisan db:seed --class=AdminSeeder`. Setelah seeder selesai, buka `/login` dan masuk menggunakan email serta password tersebut. Tidak ada akun atau password admin bawaan di source code.
 
 Seeder hanya membuat akun jika emailnya belum terdaftar. Menjalankan seeder lagi dengan password baru tidak mengubah password akun yang sudah ada. Setelah masuk, admin dapat membuat poliklinik, dokter, dan jadwal praktik dari panel admin. Untuk instalasi selain demo, gunakan kredensial tersendiri dan simpan secara privat.
 
-Untuk mengirim email pendaftaran dan pemulihan kata sandi, setel SMTP dan alamat pengirim di `.env`. Jika memakai Google, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu daftarkan URI callback dengan path `/auth/google/callback` pada alamat aplikasi yang dipakai.
+Pasien baru dapat membuka `/daftar`, mengisi nama, email, dan kata sandi minimal 12 karakter, lalu langsung masuk tanpa verifikasi email. Profil pasien diisi setelah mendaftar. Untuk membuat akun pasien demo di instalasi lokal, isi `CLINIC_PATIENT_EMAIL=pasien@email.com` dan `CLINIC_PATIENT_PASSWORD=pasien23` di `.env`, jalankan migrasi, lalu jalankan `php artisan db:seed --class=DemoPatientSeeder`. Seeder ini membuat profil contoh dan aman dijalankan ulang. Akun demo tidak dibuat oleh `DatabaseSeeder` agar tidak muncul tanpa sengaja pada instalasi lain.
+
+Pemulihan kata sandi melalui email tetap memerlukan SMTP dan alamat pengirim di `.env`. Jika memakai Google, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu daftarkan URI callback dengan path `/auth/google/callback` pada alamat aplikasi yang dipakai.
 
 ## Pemeriksaan kode dan build
 

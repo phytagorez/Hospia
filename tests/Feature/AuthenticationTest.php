@@ -60,14 +60,12 @@ test('password login limits requests from the same IP across email addresses', f
     $this->assertGuest();
 });
 
-test('patients without verified email cannot sign in with a password', function () {
+test('patients can sign in with a password without email verification', function () {
     $user = User::factory()->unverified()->create();
 
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors(['email']);
-    $this->assertGuest();
-    $this->app['env'] = 'local';
-    $this->withSession(['_token' => 'local-test-token'])->post(route('login.store'), ['email' => $user->email, 'password' => 'password', '_token' => 'local-test-token'])->assertSessionHasErrors(['email']);
-    $this->assertGuest();
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($user);
 });
 
 test('patients cannot access administrative pages', function (string $route) {

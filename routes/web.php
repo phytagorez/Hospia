@@ -21,8 +21,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:clinic-login')->name('login.store');
     Route::get('/daftar', [AccountAccessController::class, 'register'])->name('registration.create');
     Route::post('/daftar', [AccountAccessController::class, 'sendRegistration'])->middleware('throttle:5,1,registration')->name('registration.send');
-    Route::get('/daftar/konfirmasi', [AccountAccessController::class, 'completeRegistration'])->middleware('signed:relative')->name('registration.complete');
-    Route::post('/daftar/konfirmasi', [AccountAccessController::class, 'store'])->middleware(['signed:relative', 'throttle:5,1,registration-complete'])->name('registration.store');
     Route::get('/lupa-kata-sandi', [AccountAccessController::class, 'forgot'])->name('password.request');
     Route::post('/lupa-kata-sandi', [AccountAccessController::class, 'sendReset'])->middleware('throttle:5,1,password-email')->name('password.email');
     Route::get('/atur-ulang-kata-sandi/{token}', [AccountAccessController::class, 'reset'])->name('password.reset');

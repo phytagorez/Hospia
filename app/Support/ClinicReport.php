@@ -18,7 +18,7 @@ class ClinicReport
         return [
             'visits' => $visits->count(),
             'completed' => $visits->where('status', 'completed')->count(),
-            'revenue' => $visits->sum(fn (Reservation $visit): int => $visit->transaction?->total_amount ?? 0),
+            'revenue' => $visits->sum(fn (Reservation $visit): int => $visit->transaction->total_amount ?? 0),
         ];
     }
 
@@ -35,7 +35,7 @@ class ClinicReport
             $rows[] = [
                 $visit->reservation_date->toDateString(), $visit->booking_code, $visit->patient->no_rm,
                 $visit->patient->user->name, $doctor->polyclinic->name, $doctor->name,
-                $visit->status, $visit->transaction?->payment_method ?? '-', $visit->transaction?->total_amount ?? 0,
+                $visit->status, $visit->transaction->payment_method ?? '-', $visit->transaction->total_amount ?? 0,
             ];
         }
 
@@ -54,7 +54,7 @@ class ClinicReport
 
         foreach ($visits as $visit) {
             $doctor = $visit->schedule->doctor;
-            $amount = $visit->transaction?->total_amount ?? 0;
+            $amount = $visit->transaction->total_amount ?? 0;
             $revenue += $amount;
             $count++;
             $details[] = $visit->reservation_date->toDateString().' | '.$visit->booking_code.' | '.$visit->patient->user->name;

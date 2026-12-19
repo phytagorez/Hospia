@@ -30,9 +30,7 @@ class User extends Authenticatable
     public static function passwordAccountFilter(Builder $query): void
     {
         $query->whereNull('google_id')->where(function (Builder $eligible): void {
-            $eligible->where('role', 'admin')->orWhere(function (Builder $patient): void {
-                $patient->where('role', 'patient')->whereNotNull('email_verified_at');
-            });
+            $eligible->where('role', 'admin')->orWhere('role', 'patient');
         });
     }
 

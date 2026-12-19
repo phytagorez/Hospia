@@ -8,7 +8,7 @@ import { login } from '@/routes';
 import { request as forgot } from '@/routes/password';
 
 const props = defineProps<{
-    mode: 'register' | 'confirm' | 'complete' | 'forgot' | 'reset';
+    mode: 'register' | 'forgot' | 'reset';
     action: string;
     email?: string;
     token?: string;
@@ -16,17 +16,13 @@ const props = defineProps<{
 
 const titles = {
     register: 'Daftar akun',
-    confirm: 'Konfirmasi email',
-    complete: 'Lengkapi akun',
     forgot: 'Lupa kata sandi',
     reset: 'Atur ulang kata sandi',
 };
 
 const descriptions = {
     register:
-        'Buat akun dengan nama, email, dan kata sandi. Setelah email terverifikasi, isi data pasien di Profil.',
-    confirm: 'Aktifkan akun Anda untuk melanjutkan ke Profil.',
-    complete: 'Masukkan nama dan buat kata sandi untuk akun Anda.',
+        'Buat akun dengan nama, email, dan kata sandi. Setelah mendaftar, isi data pasien di Profil.',
     forgot: 'Masukkan email akun Anda untuk menerima tautan pemulihan.',
     reset: 'Buat kata sandi baru untuk akun Anda.',
 };
@@ -38,9 +34,7 @@ const form = useForm({
     password: '',
     password_confirmation: '',
 });
-const settingPassword = computed(
-    () => props.mode !== 'forgot' && props.mode !== 'confirm',
-);
+const settingPassword = computed(() => props.mode !== 'forgot');
 
 function submit() {
     form.post(props.action, {
@@ -67,13 +61,11 @@ function submit() {
                 </p>
             </div>
 
-            <label
-                v-if="mode === 'register' || mode === 'complete'"
-                class="field"
-            >
+            <label v-if="mode === 'register'" class="field">
                 <span>Nama lengkap <RequiredMark /></span>
                 <input
                     v-model="form.name"
+                    name="name"
                     autocomplete="name"
                     maxlength="150"
                     required
@@ -83,10 +75,11 @@ function submit() {
                 <span>Email <RequiredMark /></span>
                 <input
                     v-model="form.email"
+                    name="email"
                     type="email"
-                    autocomplete="email"
+                    autocomplete="username"
+                    spellcheck="false"
                     maxlength="254"
-                    :readonly="mode === 'complete' || mode === 'confirm'"
                     required
                 />
             </label>
@@ -100,6 +93,7 @@ function submit() {
                     </label>
                     <PasswordInput
                         id="password"
+                        name="password"
                         v-model="form.password"
                         autocomplete="new-password"
                         minlength="12"
@@ -116,6 +110,7 @@ function submit() {
                     /></label>
                     <PasswordInput
                         id="password-confirmation"
+                        name="password_confirmation"
                         v-model="form.password_confirmation"
                         field-name="konfirmasi kata sandi"
                         autocomplete="new-password"
@@ -124,36 +119,27 @@ function submit() {
                     />
                 </div>
             </template>
-            <button class="btn" :disabled="form.processing">
+            <button type="submit" class="btn" :disabled="form.processing">
                 {{
                     form.processing
                         ? 'Memproses…'
                         : mode === 'register'
                           ? 'Daftar akun'
-                          : mode === 'confirm' || mode === 'complete'
-                            ? 'Aktifkan akun'
-                            : mode === 'reset'
-                              ? 'Simpan kata sandi'
-                              : 'Kirim tautan'
+                          : mode === 'reset'
+                            ? 'Simpan kata sandi'
+                            : 'Kirim tautan'
                 }}
             </button>
             <p class="text-center text-sm text-slate-600 dark:text-slate-300">
-                <template
-                    v-if="
-                        mode === 'register' ||
-                        mode === 'complete' ||
-                        mode === 'confirm'
-                    "
-                    >Sudah punya akun?
-                </template>
+                <template v-if="mode === 'register'"
+                    >Sudah punya akun?</template
+                >
                 <Link
                     :href="login()"
                     class="font-semibold text-blue-700 hover:underline dark:text-blue-300"
                 >
                     {{
-                        mode === 'register' ||
-                        mode === 'complete' ||
-                        mode === 'confirm'
+                        mode === 'register'
                             ? 'Masuk'
                             : 'Kembali ke halaman masuk'
                     }}

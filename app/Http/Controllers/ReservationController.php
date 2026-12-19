@@ -119,7 +119,7 @@ class ReservationController extends Controller
         $from = $filters['from'] ?? null;
         $to = $filters['to'] ?? null;
         $reservations = Reservation::with(['schedule.doctor.polyclinic', 'transaction'])
-            ->where('patient_id', $request->user()->patientProfile?->id ?? 0)
+            ->where('patient_id', $request->user()->patientProfile->id ?? 0)
             ->whereIn('status', ['completed', 'cancelled'])
             ->when($from, fn ($query) => $query->where('reservation_date', '>=', $from))
             ->when($to, fn ($query) => $query->where('reservation_date', '<=', $to))
